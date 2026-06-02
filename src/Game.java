@@ -20,6 +20,7 @@ public class Game {
     private PaneOrganizer paneOrganizer;
     private BorderPane gamePane;
     private Board board;
+    private HBox controls;
     private Train train;
     private Timeline timeline;
 
@@ -115,12 +116,12 @@ public class Game {
     }
 
     private void setupControls() {
-        HBox controls = new HBox();
+        this.controls = new HBox();
 
         Button addLever = new Button("ADD LEVER");
-        addLever.setOnAction((ActionEvent e) -> this.addLever(controls));
+        addLever.setOnAction((ActionEvent e) -> this.addLever());
         this.styleButton(addLever);
-        controls.getChildren().add(addLever);
+        this.controls.getChildren().add(addLever);
 
         int randInt = (int) (Math.random() * 2);
         int direction;
@@ -132,15 +133,15 @@ public class Game {
         }
         move.setOnAction((ActionEvent e) -> this.moveTrolley(direction));
         this.styleButton(move);
-        controls.getChildren().add(move);
+        this.controls.getChildren().add(move);
 
-        controls.setAlignment(Pos.BOTTOM_CENTER);
-        controls.setSpacing(15.0);
-        controls.setPadding(new Insets(10.0));
-        this.gamePane.setBottom(controls);
+        this.controls.setAlignment(Pos.BOTTOM_CENTER);
+        this.controls.setSpacing(15.0);
+        this.controls.setPadding(new Insets(10.0));
+        this.gamePane.setBottom(this.controls);
     }
 
-    private void addLever(HBox controls) {
+    private void addLever() {
         this.board.addLever(this.gamePane);
         if (this.level == 1 || this.level == 2 || this.level == 5) {
             int randInt = (int) (Math.random() * 2);
@@ -162,7 +163,7 @@ public class Game {
             Button pullDown = new Button("PULL DOWN");
             pullDown.setOnAction((ActionEvent e) -> this.pull(1, 0));
             this.styleButton(pullDown);
-            controls.getChildren().addAll(pullUp, pullDown);
+            this.controls.getChildren().addAll(pullUp, pullDown);
         }
     }
 
@@ -182,6 +183,7 @@ public class Game {
         this.timeline.getKeyFrames().add(keyFrame);
         this.timeline.setCycleCount(Animation.INDEFINITE);
         this.timeline.play();
+        this.controls.setDisable(true);
     }
 
     private void controlPlay(int direction) {
@@ -202,16 +204,27 @@ public class Game {
     }
 
     private void setupPromptWindow(int level) {
-        Pane promptWindow = new Pane();
-        promptWindow.getStyleClass().add("prompt-window");
         VBox toll = new VBox();
+        Button nextRound = new Button();
+        toll.getStyleClass().add("prompt-window");
         Label tollLabel = new Label("DEATH TOLL: " + this.deathCount);
         this.styleLabel(tollLabel);
+        tollLabel.setTextFill(Color.FIREBRICK);
         toll.setAlignment(Pos.CENTER);
         toll.setPadding(new Insets(10.0));
-        Button nextRound = new Button("NEXT ROUND");
+
+        if (this.level > 6) {
+            nextRound.setText("NEXT");
+            Label savesCount = new Label("LIVES SAVED: " + (32 - this.deathCount));
+            this.styleLabel(savesCount);
+            savesCount.setTextFill(Color.DARKGREEN);
+            toll.getChildren().add(savesCount);
+        } else {
+            nextRound.setText("NEXT ROUND");
+        }
         nextRound.setOnAction((ActionEvent e) -> this.setupInfoWindow(this.level));
         this.styleButton(nextRound);
+
         toll.getChildren().addAll(tollLabel, nextRound);
         this.gamePane.setCenter(toll);
     }

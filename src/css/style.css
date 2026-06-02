@@ -10,6 +10,13 @@
     -fx-background-repeat: no-repeat;
 }
 
+.prompt-window {
+    -fx-background-image: url("/resources/prompt-bg.png");
+    -fx-background-size: 100%;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+}
+
 .info-pane-1 {
     -fx-background-image: url("/resources/info-pane-1.png");
     -fx-background-size: cover;
