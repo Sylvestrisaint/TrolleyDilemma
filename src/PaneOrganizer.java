@@ -9,6 +9,6 @@ public class PaneOrganizer {
     }
 
     public BorderPane getRoot() { return this.root; }
-
+    
     public void showScreen(BorderPane pane) { this.root.setCenter(pane);}
 }

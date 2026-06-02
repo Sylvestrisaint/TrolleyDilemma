@@ -1,32 +1,42 @@
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
+import javafx.animation.Timeline;
+import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
+import javafx.util.Duration;
 
 public class Game {
     private int level;
+    private int deathCount;
     private PaneOrganizer paneOrganizer;
+    private BorderPane gamePane;
+    private Board board;
+    private Train train;
+    private Timeline timeline;
 
     public Game(PaneOrganizer paneOrganizer){
         this.level = 1;
+        this.deathCount = 0;
         this.paneOrganizer = paneOrganizer;
-        this.initializeGame();
+        this.startGame();
     }
 
-    private void initializeGame() {
+    private void startGame() {
         BorderPane landingPage = new BorderPane();
         landingPage.setFocusTraversable(false);
         landingPage.getStyleClass().add("landing-pane");
 
         Button play = new Button("PLAY");
-        play.setOnMouseClicked(this::setupPlayWindow);
+        play.setOnMouseClicked((MouseEvent e) -> this.setupInfoWindow(this.level));
         this.styleButton(play);
 
         Button quit = new Button("QUIT");
@@ -37,83 +47,173 @@ public class Game {
         buttonsPane.setSpacing(10.0);
         buttonsPane.setPadding(new Insets(12.0));
         buttonsPane.setAlignment(Pos.CENTER);
-        buttonsPane.getChildren().addAll(play, quit);
+        buttonsPane.getChildren().addAll(quit, play);
 
         landingPage.setBottom(buttonsPane);
         this.paneOrganizer.showScreen(landingPage);
     }
 
-    private void setupPlayWindow(MouseEvent e) {
-        BorderPane gamePane = new BorderPane();
-        gamePane.setFocusTraversable(false);
-        gamePane.getStyleClass().add("game-pane");
+    private void setupInfoWindow(int round) {
+        BorderPane infoPane = new BorderPane();
+        infoPane.setFocusTraversable(false);
+        switch (round) {
+            case 1 -> infoPane.getStyleClass().add("info-pane-1");
+            case 2 -> infoPane.getStyleClass().add("info-pane-2");
+            case 3 -> infoPane.getStyleClass().add("info-pane-3");
+            case 4 -> infoPane.getStyleClass().add("info-pane-4");
+            case 5 -> infoPane.getStyleClass().add("info-pane-5");
+            case 6 -> infoPane.getStyleClass().add("info-pane-6");
+            default -> infoPane.getStyleClass().add("final-pane");
+        }
 
-        VBox levelPane = new VBox();
-        Label level = new Label("ROUND " + this.level);
-        this.styleLabel(level);
-        levelPane.setAlignment(Pos.TOP_CENTER);
-        levelPane.setPadding(new Insets(10.0));
-        levelPane.getChildren().add(level);
+        HBox buttonsPane = new HBox();
+        buttonsPane.setSpacing(10.0);
+        buttonsPane.setPadding(new Insets(12.0));
+        buttonsPane.setAlignment(Pos.CENTER);
 
-        HBox cloudsPane = new HBox();
-        ImageView imageView1 = this.loadImage("/resources/clouds.png", 250, 250);
-        ImageView imageView2 = this.loadImage("/resources/clouds.png", 250, 250);
-        cloudsPane.setAlignment(Pos.TOP_CENTER);
-        cloudsPane.setSpacing(10.0);
-        cloudsPane.getChildren().addAll(imageView1, imageView2);
+        Button button = new Button();
+        if (round > 6) {
+            button.setText("EXIT");
+            button.setOnMouseClicked((MouseEvent e) -> System.exit(0));
+            Button restart = new Button("RESTART");
+            this.styleButton(restart);
+            buttonsPane.getChildren().add(restart);
+        } else {
+            button.setText("PLAY");
+            button.setOnMouseClicked((MouseEvent e) -> this.setupPlayWindow());
+        }
 
-        ImageView trainImageView = this.loadImage("/resources/train.png", 300, 300);
-        trainImageView.setX(Constants.PANE_WIDTH / 2.0 - 50);
-        trainImageView.setY(Constants.PANE_HEIGHT - 150);
-        gamePane.getChildren().add(trainImageView);
+        this.styleButton(button);
+        buttonsPane.getChildren().add(button);
 
-        AnchorPane controlsPane = new AnchorPane();
-        VBox wrapper = new VBox();
+        infoPane.setBottom(buttonsPane);
+        this.paneOrganizer.showScreen(infoPane);
+    }
+
+    private void setupPlayWindow() {
+        this.timeline = new Timeline();
+
+        this.gamePane = new BorderPane();
+        this.gamePane.setFocusTraversable(false);
+        this.gamePane.getStyleClass().add("game-pane");
+
+        this.board = new Board(this.gamePane);
+        this.board.addPeople(this.level, gamePane);
+        this.train = new Train();
+        this.gamePane.getChildren().add(this.train.getTrain());
+        this.setupControls();
+
+        VBox roundPane = new VBox();
+        Label roundLabel = new Label("ROUND " + this.level);
+        this.styleLabel(roundLabel);
+        roundPane.setAlignment(Pos.CENTER);
+        roundPane.setPadding(new Insets(10.0));
+        roundPane.getChildren().add(roundLabel);
+        this.gamePane.setTop(roundPane);
+
+        this.paneOrganizer.showScreen(this.gamePane);
+    }
+
+    private void setupControls() {
+        HBox controls = new HBox();
 
         Button addLever = new Button("ADD LEVER");
-        addLever.setOnMouseClicked((MouseEvent evt) -> this.addLever(controlsPane));
+        addLever.setOnAction((ActionEvent e) -> this.addLever(controls));
         this.styleButton(addLever);
+        controls.getChildren().add(addLever);
 
-        Button move = new Button("MOVE TRAIN");
-        move.setOnMouseClicked((MouseEvent evt) -> this.addLever(null));
+        int randInt = (int) (Math.random() * 2);
+        int direction;
+        Button move = new Button("LET IT MOVE");
+        if (randInt == 0) {
+            direction = -1;
+        } else {
+            direction = 1;
+        }
+        move.setOnAction((ActionEvent e) -> this.moveTrolley(direction));
         this.styleButton(move);
+        controls.getChildren().add(move);
 
-        Button quit = new Button("QUIT");
-        quit.setOnMouseClicked((MouseEvent evt) -> System.exit(0));
-        this.styleButton(quit);
-
-        wrapper.getChildren().addAll(addLever, move, quit);
-        wrapper.setSpacing(10.0);
-        wrapper.setPadding(new Insets(10.0));
-        AnchorPane.setLeftAnchor(wrapper, 5.0);
-        AnchorPane.setBottomAnchor(wrapper, 10.0);
-        controlsPane.getChildren().add(wrapper);
-
-        gamePane.setBottom(controlsPane);
-        gamePane.setTop(levelPane);
-        gamePane.setCenter(cloudsPane);
-
-        this.paneOrganizer.showScreen(gamePane);
-        e.consume();
+        controls.setAlignment(Pos.BOTTOM_CENTER);
+        controls.setSpacing(15.0);
+        controls.setPadding(new Insets(10.0));
+        this.gamePane.setBottom(controls);
     }
 
-    private void addLever(AnchorPane controlsPane) {
-        ImageView imageView = this.loadImage("/resources/lever.png", 100, 100);
+    private void addLever(HBox controls) {
+        this.board.addLever(this.gamePane);
+        if (this.level == 1 || this.level == 2 || this.level == 5) {
+            int randInt = (int) (Math.random() * 2);
+            PauseTransition pause = new PauseTransition(Duration.seconds(1));
+            pause.setOnFinished(event -> {
+                if (randInt == 0) {
+                    this.moveTrolley(1);
+                } else {
+                    this.moveTrolley(-1);
+                }
+            });
+            pause.play();
 
-        AnchorPane.setBottomAnchor(imageView,10.0);
-        AnchorPane.setRightAnchor(imageView, 10.0);
-        controlsPane.getChildren().add(imageView);
+            this.board.rotateLever(randInt, this.level);
+        } else {
+            Button pullUp = new Button("PULL UP");
+            pullUp.setOnAction((ActionEvent e) -> this.pull(-1, 1));
+            this.styleButton(pullUp);
+            Button pullDown = new Button("PULL DOWN");
+            pullDown.setOnAction((ActionEvent e) -> this.pull(1, 0));
+            this.styleButton(pullDown);
+            controls.getChildren().addAll(pullUp, pullDown);
+        }
     }
 
-    private ImageView loadImage(String imagePath, int width, int height) {
-        Image image = new Image(imagePath);
-        ImageView imageView = new ImageView(image);
+    private void pull(int trolleyDirection, int leverDirection) {
+        this.moveTrolley(trolleyDirection);
+        this.board.rotateLever(leverDirection, this.level);
+    }
 
-        imageView.setFitWidth(width);
-        imageView.setFitHeight(height);
-        imageView.setPreserveRatio(true);
+    private void moveTrolley(int direction) {
+        KeyFrame keyFrame = new KeyFrame(
+                Duration.millis(50),
+                (ActionEvent e) -> {
+                    this.controlPlay(direction);
+                }
+        );
 
-        return imageView;
+        this.timeline.getKeyFrames().add(keyFrame);
+        this.timeline.setCycleCount(Animation.INDEFINITE);
+        this.timeline.play();
+    }
+
+    private void controlPlay(int direction) {
+        if (this.train.endOfTrack()) {
+            this.timeline.stop();
+            if ((this.level == 1 || this.level == 3 || this.level == 4 ) && direction == -1) {
+                this.deathCount += 1;
+            } else if ((this.level == 5 || this.level == 6) && direction == -1) {
+                this.deathCount += 5;
+            } else if (direction == 1) {
+                this.deathCount += 5;
+            }
+            this.level++;
+            this.setupPromptWindow(this.level);
+        } else {
+            this.train.moveTrolley(direction);
+        }
+    }
+
+    private void setupPromptWindow(int level) {
+        Pane promptWindow = new Pane();
+        promptWindow.getStyleClass().add("prompt-window");
+        VBox toll = new VBox();
+        Label tollLabel = new Label("DEATH TOLL: " + this.deathCount);
+        this.styleLabel(tollLabel);
+        toll.setAlignment(Pos.CENTER);
+        toll.setPadding(new Insets(10.0));
+        Button nextRound = new Button("NEXT ROUND");
+        nextRound.setOnAction((ActionEvent e) -> this.setupInfoWindow(this.level));
+        this.styleButton(nextRound);
+        toll.getChildren().addAll(tollLabel, nextRound);
+        this.gamePane.setCenter(toll);
     }
 
     private void styleLabel(Label label) {
@@ -123,7 +223,7 @@ public class Game {
             customFont = Font.getDefault();
         }
         label.setFont(customFont);
-        label.setTextFill(Color.BLACK);
+        label.setTextFill(Color.WHITE);
         label.setPrefWidth(350.0);
         label.setWrapText(true);
         label.setTextAlignment(TextAlignment.CENTER);
@@ -134,7 +234,7 @@ public class Game {
     private void styleButton(Button button) {
         button.getStyleClass().add("full-image-button");
         Font customFont = Font.loadFont(this.getClass().
-                getResourceAsStream("fonts/PressStart2P-Regular.ttf"),12);
+                getResourceAsStream("fonts/digital-7.ttf"),20);
         if (customFont == null) { customFont = Font.getDefault();}
         button.setFont(customFont);
         button.setTextFill(Color.BLACK);
