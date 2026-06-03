@@ -77,6 +77,7 @@ public class Game {
             button.setText("EXIT");
             button.setOnMouseClicked((MouseEvent e) -> System.exit(0));
             Button restart = new Button("RESTART");
+            restart.setOnAction((ActionEvent e) -> this.restart());
             this.styleButton(restart);
             buttonsPane.getChildren().add(restart);
         } else {
@@ -125,7 +126,7 @@ public class Game {
 
         int randInt = (int) (Math.random() * 2);
         int direction;
-        Button move = new Button("LET IT MOVE");
+        Button move = new Button("PROCEED");
         if (randInt == 0) {
             direction = -1;
         } else {
@@ -227,6 +228,12 @@ public class Game {
 
         toll.getChildren().addAll(tollLabel, nextRound);
         this.gamePane.setCenter(toll);
+    }
+
+    private void restart() {
+        this.level = 1;
+        this.deathCount = 0;
+        this.startGame();
     }
 
     private void styleLabel(Label label) {

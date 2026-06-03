@@ -1,18 +1,5 @@
 source for gif: https://www.animatedimages.org/img-animated-train-image-0031-86881.htm
+other graphics downloaded and created on Canva
 
-backup if skull resource fails or is too heavy:
-addOne()
-Circle person = new Circle(50 + (4 * 25), 50 + (6 * 25), 15, Color.BLACK);
-person.setStroke(Color.WHITE);
-addGroup()
-int posY;
-        if (position == 1) {
-            posY = 6;
-        } else {
-            posY = 14;
-        }
-        for (int x = 2; x < 7; x++) {
-            Circle person = new Circle(50 + (x * 25), 50 + (posY * 25), 15, Color.BLACK);
-            person.setStroke(Color.WHITE);
-            gamePane.getChildren().add(person);
-        }
+Developer: Sylvester Sebastian Mulungu
+opensystechs@gmail.com
