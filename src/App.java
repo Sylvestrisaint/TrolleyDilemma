@@ -1,5 +1,6 @@
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 public class App extends Application {
@@ -13,6 +14,8 @@ public class App extends Application {
         stage.setMaxHeight(Constants.PANE_HEIGHT);
         stage.setScene(scene);
         stage.setTitle("THE TROLLEY DILEMMA!");
+        Image appIcon = new Image(getClass().getResourceAsStream("resources/icon.png"));
+        stage.getIcons().add(appIcon);
         stage.show();
     }
 

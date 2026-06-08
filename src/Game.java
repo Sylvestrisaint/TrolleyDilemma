@@ -37,7 +37,7 @@ public class Game {
         landingPage.getStyleClass().add("landing-pane");
 
         Button play = new Button("PLAY");
-        play.setOnMouseClicked((MouseEvent e) -> this.setupInfoWindow(this.level));
+        play.setOnMouseClicked((MouseEvent e) -> this.setupInfoWindow());
         this.styleButton(play);
 
         Button quit = new Button("QUIT");
@@ -54,17 +54,31 @@ public class Game {
         this.paneOrganizer.showScreen(landingPage);
     }
 
-    private void setupInfoWindow(int round) {
+    private void setupInfoWindow() {
         BorderPane infoPane = new BorderPane();
         infoPane.setFocusTraversable(false);
-        switch (round) {
-            case 1 -> infoPane.getStyleClass().add("info-pane-1");
-            case 2 -> infoPane.getStyleClass().add("info-pane-2");
-            case 3 -> infoPane.getStyleClass().add("info-pane-3");
-            case 4 -> infoPane.getStyleClass().add("info-pane-4");
-            case 5 -> infoPane.getStyleClass().add("info-pane-5");
-            case 6 -> infoPane.getStyleClass().add("info-pane-6");
-            default -> infoPane.getStyleClass().add("final-pane");
+        switch (this.level) {
+            case 1:
+                infoPane.getStyleClass().add("info-pane-1");
+                break;
+            case 2:
+                infoPane.getStyleClass().add("info-pane-2");
+                break;
+            case 3:
+                infoPane.getStyleClass().add("info-pane-3");
+                break;
+            case 4:
+                infoPane.getStyleClass().add("info-pane-4");
+                break;
+            case 5:
+                infoPane.getStyleClass().add("info-pane-5");
+                break;
+            case 6:
+                infoPane.getStyleClass().add("info-pane-6");
+                break;
+            default:
+                infoPane.getStyleClass().add("final-pane");
+                break;
         }
 
         HBox buttonsPane = new HBox();
@@ -73,7 +87,7 @@ public class Game {
         buttonsPane.setAlignment(Pos.CENTER);
 
         Button button = new Button();
-        if (round > 6) {
+        if (this.level > 6) {
             button.setText("EXIT");
             button.setOnMouseClicked((MouseEvent e) -> System.exit(0));
             Button restart = new Button("RESTART");
@@ -176,9 +190,7 @@ public class Game {
     private void moveTrolley(int direction) {
         KeyFrame keyFrame = new KeyFrame(
                 Duration.millis(50),
-                (ActionEvent e) -> {
-                    this.controlPlay(direction);
-                }
+                (ActionEvent e) -> this.controlPlay(direction)
         );
 
         this.timeline.getKeyFrames().add(keyFrame);
@@ -198,13 +210,13 @@ public class Game {
                 this.deathCount += 5;
             }
             this.level++;
-            this.setupPromptWindow(this.level);
+            this.setupPromptWindow();
         } else {
             this.train.moveTrolley(direction);
         }
     }
 
-    private void setupPromptWindow(int level) {
+    private void setupPromptWindow() {
         VBox toll = new VBox();
         Button nextRound = new Button();
         toll.getStyleClass().add("prompt-window");
@@ -223,7 +235,7 @@ public class Game {
         } else {
             nextRound.setText("NEXT ROUND");
         }
-        nextRound.setOnAction((ActionEvent e) -> this.setupInfoWindow(this.level));
+        nextRound.setOnAction((ActionEvent e) -> this.setupInfoWindow());
         this.styleButton(nextRound);
 
         toll.getChildren().addAll(tollLabel, nextRound);
