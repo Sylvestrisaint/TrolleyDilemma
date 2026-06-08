@@ -1,22 +1,29 @@
 import javafx.animation.PauseTransition;
-import javafx.geometry.Insets;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
 
 public class Board {
     private Pane board;
     private ImageView lever;
+
+    /**
+     * Initializes the board and lever assets upon object creation.
+     * @param gamePane The root layout pane where the board will be rendered.
+     */
     public Board(BorderPane gamePane) {
         this.setupBoard(gamePane);
         this.setupLever();
     }
 
+    /**
+     * Generates a 19x19 grid of colored squares to build the main game board background.
+     * @param gamePane The root layout pane to which the generated board grid is added.
+     */
     private void setupBoard(BorderPane gamePane) {
         this.board = new Pane();
         for (int x = 0; x < 19; x++) {
@@ -39,6 +46,11 @@ public class Board {
         gamePane.getChildren().add(board);
     }
 
+    /**
+     * Spawns skull obstacles (people) in specific configurations based on the current level.
+     * @param level    The current game level determining the layout configuration.
+     * @param gamePane The root layout pane where the skulls will be added.
+     */
     public void addPeople(int level, BorderPane gamePane) {
         if (level == 1 || level == 3 || level == 4) {
             this.addOne(gamePane);
@@ -51,6 +63,10 @@ public class Board {
         }
     }
 
+    /**
+     * Loads and configures the skull image resource with predefined dimensions.
+     * @return A configured ImageView object displaying the skull graphic.
+     */
     private ImageView getSkullResource() {
         Image image = new Image(this.getClass().getResourceAsStream("/resources/skull-rsc.png"));
         ImageView skull = new ImageView(image);
@@ -59,6 +75,10 @@ public class Board {
         return skull;
     }
 
+    /**
+     * Spawns a single skull image at fixed coordinates.
+     * @param gamePane The root layout pane where the skull will be added.
+     */
     private void addOne(BorderPane gamePane) {
         ImageView skull = getSkullResource();
         skull.setX(150);
@@ -67,6 +87,11 @@ public class Board {
         gamePane.getChildren().add(skull);
     }
 
+    /**
+     * Spawns a horizontal row of 5 skulls at a specified top or bottom row position.
+     * @param gamePane Stores the layout pane where the skull group will be added.
+     * @param position Determines vertical track position: 1 for top track, any other value for bottom track.
+     */
     private void addGroup(BorderPane gamePane, int position) {
         int posY;
         if (position == 1) {
@@ -83,6 +108,9 @@ public class Board {
         }
     }
 
+    /**
+     * Loads, sizes, and positions the lever image on the grid.
+     */
     private void setupLever() {
         int posX = 50 + (13 * 25);
         int posY = 50 + (12 * 25);
@@ -94,10 +122,19 @@ public class Board {
         this.lever.setY(posY);
     }
 
+    /**
+     * Attaches the initialized lever asset to the game pane layout.
+     * @param gamePane The root layout pane where the lever will be rendered.
+     */
     public void addLever(BorderPane gamePane) {
         gamePane.getChildren().add(this.lever);
     }
 
+    /**
+     * Rotates the lever 90 degrees left or right, introducing a 1-second delay for specific levels.
+     * @param direction The rotation target: 0 for 90 degrees (clockwise), any other value for -90 degrees (counter-clockwise).
+     * @param level     The current game level used to determine whether to delay the animation.
+     */
     public void rotateLever(int direction, int level) {
         if (level == 1 || level  == 2 || level == 5) {
             PauseTransition pause = new PauseTransition(Duration.seconds(1));

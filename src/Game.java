@@ -24,6 +24,10 @@ public class Game {
     private Train train;
     private Timeline timeline;
 
+    /**
+     * Creates a new game starting at level 1 with 0 deaths.
+     * @param paneOrganizer The screen manager used to switch between different menus.
+     */
     public Game(PaneOrganizer paneOrganizer){
         this.level = 1;
         this.deathCount = 0;
@@ -31,6 +35,9 @@ public class Game {
         this.startGame();
     }
 
+    /**
+     * Sets up and shows the very first screen (the main menu) with PLAY and QUIT buttons.
+     */
     private void startGame() {
         BorderPane landingPage = new BorderPane();
         landingPage.setFocusTraversable(false);
@@ -54,6 +61,9 @@ public class Game {
         this.paneOrganizer.showScreen(landingPage);
     }
 
+    /**
+     * Sets up and shows the story/info screen before a level starts, or the final screen if the game is over.
+     */
     private void setupInfoWindow() {
         BorderPane infoPane = new BorderPane();
         infoPane.setFocusTraversable(false);
@@ -106,6 +116,9 @@ public class Game {
         this.paneOrganizer.showScreen(infoPane);
     }
 
+    /**
+     * Creates the actual gameplay window, generates the map grid, spawns the skulls/train, and displays the level number.
+     */
     private void setupPlayWindow() {
         this.timeline = new Timeline();
 
@@ -130,6 +143,9 @@ public class Game {
         this.paneOrganizer.showScreen(this.gamePane);
     }
 
+    /**
+     * Adds the action buttons ("ADD LEVER" and "PROCEED") to the bottom of the game screen.
+     */
     private void setupControls() {
         this.controls = new HBox();
 
@@ -156,6 +172,9 @@ public class Game {
         this.gamePane.setBottom(this.controls);
     }
 
+    /**
+     * Puts a lever on the board. For levels 1, 2, and 5, it automatically moves the trolley randomly after a 1-second delay. For other levels, it reveals the PULL UP / PULL DOWN choice buttons.
+     */
     private void addLever() {
         this.board.addLever(this.gamePane);
         if (this.level == 1 || this.level == 2 || this.level == 5) {
@@ -182,11 +201,20 @@ public class Game {
         }
     }
 
+    /**
+     * Handles pulling the lever by moving the trolley and flipping the lever graphic at the same time.
+     * @param trolleyDirection The path the trolley should take (-1 or 1).
+     * @param leverDirection   The rotation angle direction for the lever graphic.
+     */
     private void pull(int trolleyDirection, int leverDirection) {
         this.moveTrolley(trolleyDirection);
         this.board.rotateLever(leverDirection, this.level);
     }
 
+    /**
+     * Starts the timer/animation loop that constantly moves the trolley down the track.
+     * @param direction The path choice that determines where the trolley goes.
+     */
     private void moveTrolley(int direction) {
         KeyFrame keyFrame = new KeyFrame(
                 Duration.millis(50),
@@ -199,6 +227,11 @@ public class Game {
         this.controls.setDisable(true);
     }
 
+    /**
+     * Constantly updates the trolley's position. If the trolley reaches the end of the track,
+     * it stops, calculates the score/deaths, increases the level, and shows the results window.
+     * @param direction The track path chosen by the player, used to calculate final casualties.
+     */
     private void controlPlay(int direction) {
         if (this.train.endOfTrack()) {
             this.timeline.stop();
@@ -215,7 +248,9 @@ public class Game {
             this.train.moveTrolley(direction);
         }
     }
-
+    /**
+     * Creates and opens a pop-up menu showing the current casualities and a button to advance to the next round.
+     */
     private void setupPromptWindow() {
         VBox toll = new VBox();
         Button nextRound = new Button();
@@ -242,12 +277,19 @@ public class Game {
         this.gamePane.setCenter(toll);
     }
 
+    /**
+     * Resets the game tracking variables back to level 1 and 0 deaths to start over.
+     */
     private void restart() {
         this.level = 1;
         this.deathCount = 0;
         this.startGame();
     }
 
+    /**
+     * Customizes text labels with a specific font size, alignment, color, and centered text formatting.
+     * @param label The text label being customized.
+     */
     private void styleLabel(Label label) {
         Font customFont = Font.loadFont(this.getClass().getResourceAsStream("fonts/Nevera-Regular.otf"), 21.0);
 
@@ -262,7 +304,10 @@ public class Game {
         label.setAlignment(Pos.CENTER);
     }
 
-
+    /**
+     * Customizes buttons by loading a retro digital font, setting text colors, and applying CSS styles.
+     * @param button The button being customized.
+     */
     private void styleButton(Button button) {
         button.getStyleClass().add("full-image-button");
         Font customFont = Font.loadFont(this.getClass().
